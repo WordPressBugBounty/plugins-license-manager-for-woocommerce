@@ -37,9 +37,29 @@ class AdminMenus
     const LICENSES_PAGE = 'lmfwc_licenses';
 
     /**
+     * Dashboard page slug.
+     */
+    const DASHBOARD_PAGE = 'lmfwc_dashboard';
+
+    /**
      * Generators page slug.
      */
     const GENERATORS_PAGE = 'lmfwc_generators';
+
+    /**
+     * API logs page slug.
+     */
+    const API_LOGS_PAGE = 'lmfwc_api_logs';
+
+    /**
+     * Mobile app page slug.
+     */
+    const MOBILE_APP_PAGE = 'lmfwc_mobile_app';
+
+    /**
+     * SDKs page slug.
+     */
+    const SDKS_PAGE = 'lmfwc_sdks';
 
      /**
      * Generators page slug.
@@ -77,10 +97,14 @@ class AdminMenus
     public function __construct()
     {
         $this->tabWhitelist = array('general', 'woocommerce', 'rest_api', 'tools');
+        if (defined('LMFWC_ENABLE_LICENSE_NOTIFICATIONS') && LMFWC_ENABLE_LICENSE_NOTIFICATIONS) {
+            $this->tabWhitelist[] = 'notifications';
+        }
 
         // Plugin pages.
         add_action('admin_menu', array($this, 'createPluginPages'), 10);
         add_action('admin_init', array($this, 'initSettingsAPI'));
+        add_action('admin_footer', array($this, 'openUpgradeToProInNewTab'));
 
         // Screen options
         add_filter('set-screen-option', array($this, 'setScreenOption'), 10, 3);
@@ -110,11 +134,20 @@ class AdminMenus
      */
     public function getPluginPageIDs()
     {
-        return array(
+        $pages = array(
+            'product_page_lmfwc_dashboard',
             'product_page_lmfwc_licenses',
             'product_page_lmfwc_generators',
-            'woocommerce_page_lmfwc_settings'
+            'product_page_lmfwc_api_logs',
+            'product_page_lmfwc_sdks',
+            'woocommerce_page_lmfwc_settings',
         );
+
+        if (defined('LMFWC_ENABLE_MOBILE_APP') && LMFWC_ENABLE_MOBILE_APP) {
+            $pages[] = 'product_page_lmfwc_mobile_app';
+        }
+
+        return $pages;
     }
 
     /**
@@ -122,7 +155,16 @@ class AdminMenus
      */
     public function createPluginPages()
     {
-        
+        if (defined('LMFWC_ENABLE_REACT_UI') && LMFWC_ENABLE_REACT_UI) {
+            add_submenu_page(
+                self::PRODUCT_PAGE,
+                esc_html__('Dashboard', 'license-manager-for-woocommerce'),
+                esc_html__('Dashboard', 'license-manager-for-woocommerce') . ' <span class="lmfwc-pro-badge-small">PRO</span>',
+                'manage_options',
+                self::DASHBOARD_PAGE,
+                array($this, 'dashboardPage')
+            );
+        }
 
         $licensesHook = add_submenu_page(
             self::PRODUCT_PAGE,
@@ -155,35 +197,146 @@ class AdminMenus
         );
         add_action('load-' . $activationsHook, array($this, 'activationsPageScreenOptions'));
 
-        // Go Pro Link
+        if (!(defined('LMFWC_ENABLE_REACT_UI') && LMFWC_ENABLE_REACT_UI)) {
+            return;
+        }
+
         add_submenu_page(
             self::PRODUCT_PAGE,
-            esc_html__('Products installed on', 'license-manager-for-woocommerce'),
-            '<span>' . esc_html__('Installed on', 'license-manager-for-woocommerce') . '</span><span class="lmfwc-pro-badge">PRO</span>',
+            esc_html__('Installed On', 'license-manager-for-woocommerce'),
+            esc_html__('Installed On', 'license-manager-for-woocommerce') . ' <span class="lmfwc-pro-badge-small">PRO</span>',
             'manage_options',
             'lmfwc_products_installed_on',
             array($this, 'lmfwc_products_installed_on')
         );
-        // Go Pro Link
         add_submenu_page(
             self::PRODUCT_PAGE,
             esc_html__('Applications', 'license-manager-for-woocommerce'),
-            '<span>' . esc_html__('Applications', 'license-manager-for-woocommerce') . '</span><span class="lmfwc-pro-badge">PRO</span>',
+            esc_html__('Applications', 'license-manager-for-woocommerce') . ' <span class="lmfwc-pro-badge-small">PRO</span>',
             'manage_options',
             'lmfwc_applications',
             array($this, 'lmfwc_applications')
         );
 
-        // Go Pro Link
         add_submenu_page(
             self::PRODUCT_PAGE,
-            esc_html__('Upgrade to Pro', 'license-manager-for-woocommerce'),
-            '<span style="color: #6C5DD3; font-weight: bold;">' . esc_html__('Upgrade to Pro', 'license-manager-for-woocommerce') . '</span>',
+            esc_html__('API Logs', 'license-manager-for-woocommerce'),
+            esc_html__('API Logs', 'license-manager-for-woocommerce') . ' <span class="lmfwc-pro-badge-small">PRO</span>',
             'manage_options',
-            'lmfwc_upgrade_to_pro',
-            array($this, 'goProRedirect')
+            self::API_LOGS_PAGE,
+            array($this, 'apiLogsPage')
         );
 
+        if (defined('LMFWC_ENABLE_MOBILE_APP') && LMFWC_ENABLE_MOBILE_APP) {
+            add_submenu_page(
+                self::PRODUCT_PAGE,
+                esc_html__('Mobile App', 'license-manager-for-woocommerce'),
+                esc_html__('Mobile App', 'license-manager-for-woocommerce') . ' <span class="lmfwc-pro-badge-small">PRO</span>',
+                'manage_options',
+                self::MOBILE_APP_PAGE,
+                array($this, 'mobileAppPage')
+            );
+        }
+
+        add_submenu_page(
+            self::PRODUCT_PAGE,
+            esc_html__('SDKs', 'license-manager-for-woocommerce'),
+            esc_html__('SDKs', 'license-manager-for-woocommerce') . ' <span class="lmfwc-pro-badge-small">PRO</span>',
+            'manage_options',
+            self::SDKS_PAGE,
+            array($this, 'sdksPage')
+        );
+
+        add_submenu_page(
+            self::PRODUCT_PAGE,
+            esc_html__('Unlock Pro', 'license-manager-for-woocommerce'),
+            '<span class="lmfwc-unlock-pro-card">'
+            . '<span class="lmfwc-unlock-pro-header">'
+            . '<span class="lmfwc-unlock-pro-icon" aria-hidden="true">'
+            . '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M15.59 14.37a6 6 0 0 1-5.84 7.38v-4.8m5.84-2.58a14.98 14.98 0 0 0 6.16-12.12A14.98 14.98 0 0 0 9.63 8.41m5.96 5.96a14.926 14.926 0 0 1-5.841 2.58m-.119-8.54a6 6 0 0 0-7.381 5.84h4.8m2.581-5.84a14.927 14.927 0 0 0-2.58 5.84m2.699 2.7c-.103.021-.207.041-.311.06a15.09 15.09 0 0 1-2.448-2.448 14.9 14.9 0 0 1 .06-.312m-2.24 2.39a4.493 4.493 0 0 0-1.757 4.306 4.493 4.493 0 0 0 4.306-1.758M16.5 9a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+            . '</span>'
+            . '<span class="lmfwc-unlock-pro-copy">'
+            . '<span class="lmfwc-unlock-pro-title">' . esc_html__('Unlock Pro', 'license-manager-for-woocommerce') . '</span>'
+            . '<span class="lmfwc-unlock-pro-text">' . esc_html__('Advanced licensing & analytics.', 'license-manager-for-woocommerce') . '</span>'
+            . '</span>'
+            . '</span>'
+            . '<span class="lmfwc-unlock-pro-cta">' . esc_html__('Upgrade Now', 'license-manager-for-woocommerce') . '<span class="lmfwc-unlock-pro-arrow">→</span></span>'
+            . '</span>',
+            'manage_options',
+            'lmfwc_upgrade_to_pro',
+            array($this, 'upgradeToProPage')
+        );
+
+    }
+
+    /**
+     * Displays the React dashboard page.
+     */
+    public function dashboardPage()
+    {
+        include LMFWC_TEMPLATES_DIR . 'page-dashboard.php';
+    }
+
+    /**
+     * Displays the React API logs page.
+     */
+    public function apiLogsPage()
+    {
+        include LMFWC_TEMPLATES_DIR . 'page-api-logs.php';
+    }
+
+    /**
+     * Displays the React mobile app pairing page.
+     */
+    public function mobileAppPage()
+    {
+        include LMFWC_TEMPLATES_DIR . 'page-mobile-app.php';
+    }
+
+    /**
+     * Displays the React SDKs page.
+     */
+    public function sdksPage()
+    {
+        include LMFWC_TEMPLATES_DIR . 'page-sdks.php';
+    }
+
+    /**
+     * Sends users to the Pro pricing page from the sidebar Unlock Pro block.
+     */
+    public function upgradeToProPage()
+    {
+        wp_redirect('https://licensemanager.at/pricing/?utm_source=plugin&utm_medium=wp_admin_menu&utm_campaign=unlock_pro');
+        exit;
+    }
+
+    /**
+     * Opens the Unlock Pro CTA in a new browser tab.
+     */
+    public function openUpgradeToProInNewTab()
+    {
+        $pricing_url = 'https://licensemanager.at/pricing/?utm_source=plugin&utm_medium=wp_admin_menu&utm_campaign=unlock_pro';
+        ?>
+        <script>
+        (function () {
+            var link = document.querySelector('#adminmenu a[href*="lmfwc_upgrade_to_pro"], #adminmenu a.lmfwc-upgrade-to-pro');
+            if (!link) {
+                return;
+            }
+            var pricingUrl = <?php echo wp_json_encode($pricing_url); ?>;
+            link.classList.add('lmfwc-upgrade-to-pro');
+            if (link.parentElement) {
+                link.parentElement.classList.add('lmfwc-upgrade-to-pro-item');
+            }
+            link.setAttribute('target', '_blank');
+            link.setAttribute('rel', 'noopener noreferrer');
+            link.addEventListener('click', function (event) {
+                event.preventDefault();
+                window.open(pricingUrl, '_blank', 'noopener,noreferrer');
+            });
+        }());
+        </script>
+        <?php
     }
 
     /**
@@ -380,8 +533,9 @@ class AdminMenus
         $section            = $this->getCurrentSection();
         $urlGeneral     = admin_url( sprintf( 'admin.php?page=%s&tab=%2s&section=general',      self::WC_SETTINGS_PAGE, self::SETTINGS_PAGE ) );
         $urlWooCommerce = admin_url( sprintf( 'admin.php?page=%s&tab=%2s&section=woocommerce', self::WC_SETTINGS_PAGE, self::SETTINGS_PAGE ) );
-        $urlRestApi     = admin_url( sprintf( 'admin.php?page=%s&tab=%2s&section=rest_api',     self::WC_SETTINGS_PAGE, self::SETTINGS_PAGE ) );
-        $urlTools       = admin_url( sprintf( 'admin.php?page=%s&tab=%2s&section=tools',        self::WC_SETTINGS_PAGE, self::SETTINGS_PAGE ) );
+        $urlRestApi        = admin_url( sprintf( 'admin.php?page=%s&tab=%2s&section=rest_api',     self::WC_SETTINGS_PAGE, self::SETTINGS_PAGE ) );
+        $urlNotifications  = admin_url( sprintf( 'admin.php?page=%s&tab=%2s&section=notifications', self::WC_SETTINGS_PAGE, self::SETTINGS_PAGE ) );
+        $urlTools          = admin_url( sprintf( 'admin.php?page=%s&tab=%2s&section=tools',        self::WC_SETTINGS_PAGE, self::SETTINGS_PAGE ) );
 
         if ($section == 'rest_api') {
             if (isset($_GET['create_key'])) {
@@ -576,125 +730,26 @@ class AdminMenus
         }
 
         ?>
-        <style>
-            .lmfwc-settings-grid { display:flex; gap:30px; align-items:flex-start; }
-            .lmfwc-settings-main { flex:1 1 0; }
-            .lmfwc-sidebar { width:320px; position: sticky; top: 40px; }
-        </style>
-        <div class="wrap lmfwc">
-            <h1><?php esc_html_e('Products installed on', 'license-manager-for-woocommerce'); ?></h1>
-            
-            <div class="lmfwc-settings-grid">
-                <div class="lmfwc-settings-main">
-            <div class="notice notice-info" style="margin: 20px 0;">
-                <p><strong><?php esc_html_e('Important', 'license-manager-for-woocommerce'); ?>:</strong> 
-                <?php esc_html_e('Products will appear here, after they are installed on a customer website. If the license key is empty, the product is not officially registered in the license manager or the ping went wrong.', 'license-manager-for-woocommerce'); ?></p>
-            </div>
-
-            <div class="lmfwc-pro-feature-table-wrapper" style="position: relative;">
-                <table class="wp-list-table widefat fixed striped table-view-list">
-                    <thead>
-                        <tr>
-                            <td class="manage-column column-cb check-column" style="width: 40px;">
-                                <input type="checkbox" disabled>
-                            </td>
-                            <th scope="col" class="manage-column column-product sortable desc" style="width: 200px;">
-                                <a href="#" onclick="return false;">
-                                    <span><?php esc_html_e('Product', 'license-manager-for-woocommerce'); ?></span>
-                                    <span class="sorting-indicator"></span>
-                                </a>
-                            </th>
-                            <th scope="col" class="manage-column column-order sortable desc" style="width: 150px;">
-                                <a href="#" onclick="return false;">
-                                    <span><?php esc_html_e('Order', 'license-manager-for-woocommerce'); ?></span>
-                                    <span class="sorting-indicator"></span>
-                                </a>
-                            </th>
-                            <th scope="col" class="manage-column column-license-key sortable desc" style="width: 200px;">
-                                <a href="#" onclick="return false;">
-                                    <span><?php esc_html_e('License key', 'license-manager-for-woocommerce'); ?></span>
-                                    <span class="sorting-indicator"></span>
-                                </a>
-                            </th>
-                            <th scope="col" class="manage-column column-installed-on sortable desc" style="width: 150px;">
-                                <a href="#" onclick="return false;">
-                                    <span><?php esc_html_e('Installed on', 'license-manager-for-woocommerce'); ?></span>
-                                    <span class="sorting-indicator"></span>
-                                </a>
-                            </th>
-                            <th scope="col" class="manage-column column-last-ping sortable desc" style="width: 150px;">
-                                <a href="#" onclick="return false;">
-                                    <span><?php esc_html_e('Last ping', 'license-manager-for-woocommerce'); ?></span>
-                                    <span class="sorting-indicator"></span>
-                                </a>
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody id="the-list">
-                        <tr class="no-items">
-                            <td class="colspanchange" colspan="6" style="text-align: center; padding: 40px;">
-                                
-                                <p style="font-size: 16px; color: #666; margin-bottom: 10px;">
-                                    <strong><?php esc_html_e('This is a Pro Feature', 'license-manager-for-woocommerce'); ?></strong>
-                                </p>
-                                <p style="color: #888; margin-bottom: 20px;">
-                                    <?php esc_html_e('Upgrade to Pro to track products installed on customer websites.', 'license-manager-for-woocommerce'); ?>
-                                </p>
-                            
-                                <center>
-                                <a style="max-width: 50%;" href="https://licensemanager.at/pricing/?utm_source=plugin&utm_medium=products_installed_on&utm_campaign=upgrade" target="_blank" class="shine-button  lmfwc-btn lmfwc-btn-primary lmfwc-btn-block">
-                                <?php esc_html_e('Upgrade to Pro', 'license-manager-for-woocommerce'); ?></a>
-                                </center>
-                            </td>
-                        </tr>
-                    </tbody>
-                    <tfoot>
-                        <tr>
-                            <td class="manage-column column-cb check-column">
-                                <input type="checkbox" disabled>
-                            </td>
-                            <th scope="col" class="manage-column column-product sortable desc">
-                                <a href="#" onclick="return false;">
-                                    <span><?php esc_html_e('Product', 'license-manager-for-woocommerce'); ?></span>
-                                    <span class="sorting-indicator"></span>
-                                </a>
-                            </th>
-                            <th scope="col" class="manage-column column-order sortable desc">
-                                <a href="#" onclick="return false;">
-                                    <span><?php esc_html_e('Order', 'license-manager-for-woocommerce'); ?></span>
-                                    <span class="sorting-indicator"></span>
-                                </a>
-                            </th>
-                            <th scope="col" class="manage-column column-license-key sortable desc">
-                                <a href="#" onclick="return false;">
-                                    <span><?php esc_html_e('License key', 'license-manager-for-woocommerce'); ?></span>
-                                    <span class="sorting-indicator"></span>
-                                </a>
-                            </th>
-                            <th scope="col" class="manage-column column-installed-on sortable desc">
-                                <a href="#" onclick="return false;">
-                                    <span><?php esc_html_e('Installed on', 'license-manager-for-woocommerce'); ?></span>
-                                    <span class="sorting-indicator"></span>
-                                </a>
-                            </th>
-                            <th scope="col" class="manage-column column-last-ping sortable desc">
-                                <a href="#" onclick="return false;">
-                                    <span><?php esc_html_e('Last ping', 'license-manager-for-woocommerce'); ?></span>
-                                    <span class="sorting-indicator"></span>
-                                </a>
-                            </th>
-                        </tr>
-                    </tfoot>
-                </table>
-            </div>
-                </div>
-
-                <aside class="lmfwc-sidebar">
-                    <?php include_once LMFWC_TEMPLATES_DIR . 'sidebar-pro.php'; ?>
-                </aside>
-            </div>
-        </div>
+        <div id="lmfwc-admin-root"></div>
         <?php
+        wp_enqueue_script(
+            'lmfwc-admin-app',
+            plugins_url('build/admin.js', LMFWC_PLUGIN_FILE),
+            ['wp-element', 'wp-i18n'],
+            filemtime(plugin_dir_path(LMFWC_PLUGIN_FILE) . 'build/admin.js'),
+            true
+        );
+
+        wp_localize_script('lmfwc-admin-app', 'lmfwcAdmin', [
+            'restUrl' => rest_url('lmfwc/v2/'),
+            'nonce' => wp_create_nonce('wp_rest'),
+            'page' => 'products-installed-on',
+            'adminUrl' => admin_url('edit.php?post_type=product&page=lmfwc_products_installed_on'),
+            'ajaxUrl' => admin_url('admin-ajax.php'),
+            'logoUrl' => LMFWC_ASSETS_URL . 'img/logo.png',
+            'logoIconUrl' => LMFWC_ASSETS_URL . 'img/logo-icon.png',
+            'isPro' => false
+        ]);
     }
 
     /**
@@ -707,117 +762,26 @@ class AdminMenus
         }
 
         ?>
-        <style>
-            .lmfwc-settings-grid { display:flex; gap:30px; align-items:flex-start; }
-            .lmfwc-settings-main { flex:1 1 0; }
-            .lmfwc-sidebar { width:320px; position: sticky; top: 40px; }
-        </style>
-        <div class="wrap lmfwc">
-            <h1 class="wp-heading-inline"><?php esc_html_e('Applications', 'license-manager-for-woocommerce'); ?></h1>
-            <a href="#" class="page-title-action" style="opacity: 0.5; pointer-events: none; cursor: not-allowed;">
-                <?php esc_html_e('Add new', 'license-manager-for-woocommerce'); ?>
-            </a>
-            <hr class="wp-header-end">
-
-            <div class="lmfwc-settings-grid">
-                <div class="lmfwc-settings-main">
-            <div class="tablenav top">
-                <div class="alignleft actions bulkactions">
-                    <label for="bulk-action-selector-top" class="screen-reader-text"><?php esc_html_e('Select bulk action', 'license-manager-for-woocommerce'); ?></label>
-                    <select name="action" id="bulk-action-selector-top" disabled style="opacity: 0.5;">
-                        <option value="-1"><?php esc_html_e('Bulk actions', 'license-manager-for-woocommerce'); ?></option>
-                    </select>
-                    <input type="submit" id="doaction" class="button action" value="<?php esc_attr_e('Apply', 'license-manager-for-woocommerce'); ?>" disabled style="opacity: 0.5; pointer-events: none;">
-                </div>
-                <div class="alignleft actions"></div>
-                <div class="tablenav-pages one-page">
-                    <span class="displaying-num"><?php esc_html_e('1 item', 'license-manager-for-woocommerce'); ?></span>
-                </div>
-                <br class="clear">
-            </div>
-
-            <div class="lmfwc-pro-feature-table-wrapper" style="position: relative;">
-                <table class="wp-list-table widefat fixed striped table-view-list">
-                    <thead>
-                        <tr>
-                            <td class="manage-column column-cb check-column" style="width: 40px;">
-                                <input type="checkbox" disabled>
-                            </td>
-                            <th scope="col" class="manage-column column-name sortable desc" style="width: 200px;">
-                                <a href="#" onclick="return false;">
-                                    <span><?php esc_html_e('Name', 'license-manager-for-woocommerce'); ?></span>
-                                    <span class="sorting-indicator"></span>
-                                </a>
-                            </th>
-                            <th scope="col" class="manage-column column-type sortable desc">
-                                <a href="#" onclick="return false;">
-                                    <span><?php esc_html_e('Type', 'license-manager-for-woocommerce'); ?></span>
-                                    <span class="sorting-indicator"></span>
-                                </a>
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody id="the-list">
-                        <tr class="no-items">
-                            <td class="colspanchange" colspan="3" style="text-align: center; padding: 40px;">
-                              
-                                <p style="font-size: 16px; color: #666; margin-bottom: 10px;">
-                                    <strong><?php esc_html_e('This is a Pro Feature', 'license-manager-for-woocommerce'); ?></strong>
-                                </p>
-                                <p style="color: #888; margin-bottom: 20px;">
-                                    <?php esc_html_e('Upgrade to Pro to manage applications and track installations.', 'license-manager-for-woocommerce'); ?>
-                                </p>
-                                <center>
-                                <a style="max-width: 50%;" href="https://licensemanager.at/pricing/?utm_source=plugin&utm_medium=applications&utm_campaign=upgrade" target="_blank" class="shine-button  lmfwc-btn lmfwc-btn-primary lmfwc-btn-block">
-                                <?php esc_html_e('Upgrade to Pro', 'license-manager-for-woocommerce'); ?></a>
-                                </center>
-                            </td>
-                        </tr>
-                    </tbody>
-                    <tfoot>
-                        <tr>
-                            <td class="manage-column column-cb check-column">
-                                <input type="checkbox" disabled>
-                            </td>
-                            <th scope="col" class="manage-column column-name sortable desc">
-                                <a href="#" onclick="return false;">
-                                    <span><?php esc_html_e('Name', 'license-manager-for-woocommerce'); ?></span>
-                                    <span class="sorting-indicator"></span>
-                                </a>
-                            </th>
-                            <th scope="col" class="manage-column column-type sortable desc">
-                                <a href="#" onclick="return false;">
-                                    <span><?php esc_html_e('Type', 'license-manager-for-woocommerce'); ?></span>
-                                    <span class="sorting-indicator"></span>
-                                </a>
-                            </th>
-                        </tr>
-                    </tfoot>
-                </table>
-            </div>
-
-            <div class="tablenav bottom">
-                <div class="alignleft actions bulkactions">
-                    <label for="bulk-action-selector-bottom" class="screen-reader-text"><?php esc_html_e('Select bulk action', 'license-manager-for-woocommerce'); ?></label>
-                    <select name="action2" id="bulk-action-selector-bottom" disabled style="opacity: 0.5;">
-                        <option value="-1"><?php esc_html_e('Bulk actions', 'license-manager-for-woocommerce'); ?></option>
-                    </select>
-                    <input type="submit" id="doaction2" class="button action" value="<?php esc_attr_e('Apply', 'license-manager-for-woocommerce'); ?>" disabled style="opacity: 0.5; pointer-events: none;">
-                </div>
-                <div class="alignleft actions"></div>
-                <div class="tablenav-pages one-page">
-                    <span class="displaying-num"><?php esc_html_e('1 item', 'license-manager-for-woocommerce'); ?></span>
-                </div>
-                <br class="clear">
-            </div>
-                </div>
-
-                <aside class="lmfwc-sidebar">
-                    <?php include_once LMFWC_TEMPLATES_DIR . 'sidebar-pro.php'; ?>
-                </aside>
-            </div>
-        </div>
+        <div id="lmfwc-admin-root"></div>
         <?php
+        wp_enqueue_script(
+            'lmfwc-admin-app',
+            plugins_url('build/admin.js', LMFWC_PLUGIN_FILE),
+            ['wp-element', 'wp-i18n'],
+            filemtime(plugin_dir_path(LMFWC_PLUGIN_FILE) . 'build/admin.js'),
+            true
+        );
+
+        wp_localize_script('lmfwc-admin-app', 'lmfwcAdmin', [
+            'restUrl' => rest_url('lmfwc/v2/'),
+            'nonce' => wp_create_nonce('wp_rest'),
+            'page' => 'applications',
+            'adminUrl' => admin_url('edit.php?post_type=product&page=lmfwc_applications'),
+            'ajaxUrl' => admin_url('admin-ajax.php'),
+            'logoUrl' => LMFWC_ASSETS_URL . 'img/logo.png',
+            'logoIconUrl' => LMFWC_ASSETS_URL . 'img/logo-icon.png',
+            'isPro' => false
+        ]);
     }
 
 }

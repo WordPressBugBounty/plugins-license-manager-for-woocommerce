@@ -81,7 +81,7 @@ class ApiKey
                     'user_id'         => $userId,
                     'description'     => $description,
                     'permissions'     => $permissions,
-                    'consumer_key'    => wc_api_hash($consumerKey),
+                    'consumer_key'    => lmfwc_api_hash($consumerKey),
                     'consumer_secret' => $consumerSecret,
                     'truncated_key'   => substr($consumerKey, -7),
                 )

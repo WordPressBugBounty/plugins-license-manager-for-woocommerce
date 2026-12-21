@@ -172,15 +172,37 @@ class Export
         ob_clean();
         ob_start();
         $df = fopen("php://output", 'w');
-        fputcsv($df, array_keys($licenseKeys[0]));
+        fputcsv($df, array_keys($columns), ',', '"', '\\');
 
         foreach ($licenseKeys as $row) {
-            fputcsv($df, $row);
+            fputcsv(
+                $df,
+                array_map(array($this, 'sanitizeCsvValue'), $row),
+                ',',
+                '"',
+                '\\'
+            );
         }
 
         fclose($df);
         ob_end_flush();
 
         exit();
+    }
+
+    /**
+     * Prevent spreadsheet applications from evaluating exported values as formulas.
+     *
+     * @param mixed $value
+     *
+     * @return mixed
+     */
+    private function sanitizeCsvValue($value)
+    {
+        if (is_string($value) && preg_match('/^[=+\-@]/', $value)) {
+            return "'" . $value;
+        }
+
+        return $value;
     }
 }

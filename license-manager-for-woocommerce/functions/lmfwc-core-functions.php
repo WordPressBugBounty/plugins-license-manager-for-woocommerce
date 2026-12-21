@@ -11,6 +11,77 @@ use LicenseManagerForWooCommerce\Settings;
 defined('ABSPATH') || exit;
 
 /**
+ * Hash an API consumer key the same way WooCommerce does.
+ * Falls back to the same HMAC when WooCommerce is not loaded yet.
+ *
+ * @param string $data
+ *
+ * @return string
+ */
+function lmfwc_api_hash($data)
+{
+    $data = sanitize_text_field($data);
+
+    if (function_exists('wc_api_hash')) {
+        return wc_api_hash($data);
+    }
+
+    return hash_hmac('sha256', $data, 'wc-api');
+}
+
+/**
+ * Turn a day count into a UTC expiry timestamp.
+ *
+ * @param int|string $validFor
+ *
+ * @return string|null
+ */
+function lmfwc_convert_valid_for_to_expires_at($validFor)
+{
+    $days = absint($validFor);
+
+    if ($days < 1) {
+        return null;
+    }
+
+    return gmdate('Y-m-d H:i:s', time() + ($days * DAY_IN_SECONDS));
+}
+
+/**
+ * Update WooCommerce download expiry for an order. Missing orders are ignored.
+ *
+ * @param string   $expiresAt
+ * @param int      $orderId
+ *
+ * @return void
+ */
+function lmfwc_update_order_downloads_expiration($expiresAt, $orderId)
+{
+    $orderId = absint($orderId);
+
+    if (!$expiresAt || $orderId < 1 || !function_exists('wc_get_order') || !wc_get_order($orderId)) {
+        return;
+    }
+
+    global $wpdb;
+
+    $table = $wpdb->prefix . 'woocommerce_downloadable_product_permissions';
+    $exists = $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $table));
+
+    if ($exists !== $table) {
+        return;
+    }
+
+    $wpdb->update(
+        $table,
+        array('access_expires' => $expiresAt),
+        array('order_id' => $orderId),
+        array('%s'),
+        array('%d')
+    );
+}
+
+/**
  * Checks if a license key already exists inside the database table.
  *
  * @param string   $licenseKey
@@ -54,6 +125,97 @@ function lmfwc_duplicate($licenseKey, $licenseKeyId = null)
     }
 
     return $duplicate;
+}
+
+/**
+ * Render the floating switch shown on legacy admin screens.
+ *
+ * @return void
+ */
+function lmfwc_render_ui_switch_button()
+{
+    if (!current_user_can('manage_options') || (defined('LMFWC_ENABLE_REACT_UI') && LMFWC_ENABLE_REACT_UI)) {
+        return;
+    }
+
+    if (defined('LMFWC_UI_SWITCH_RENDERED')) {
+        return;
+    }
+    define('LMFWC_UI_SWITCH_RENDERED', true);
+
+    $ajax_url = admin_url('admin-ajax.php');
+    $nonce = wp_create_nonce('wp_rest');
+    ?>
+    <style>
+        .lmfwc-ui-switch-float {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 9999;
+            background: #54D62C;
+            color: #fff;
+            padding: 12px 20px;
+            border: 0;
+            border-radius: 50px;
+            box-shadow: 0 8px 16px rgba(84, 214, 44, 0.3);
+            font: 700 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .lmfwc-ui-switch-float:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 20px rgba(84, 214, 44, 0.4);
+            background: #4cc727;
+            color: #fff;
+        }
+        .lmfwc-ui-switch-float svg {
+            width: 20px;
+            height: 20px;
+        }
+    </style>
+    <button type="button" id="lmfwc-switch-to-react" class="lmfwc-ui-switch-float">
+        <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v3l4-4-4-4v3c-4.42 0-8 3.58-8 8 0 1.57.46 3.03 1.24 4.26L6.7 14.8c-.45-.83-.7-1.79-.7-2.8 0-3.31 2.69-6 6-6zm6.76 1.74L17.3 9.2c.44.84.7 1.79.7 2.8 0 3.31-2.69 6-6 6v-3l-4 4 4 4v-3c4.42 0 8-3.58 8-8 0-1.57-.46-3.03-1.24-4.26z"/></svg>
+        <?php esc_html_e('Switch to Modern UI', 'license-manager-for-woocommerce'); ?>
+    </button>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var button = document.getElementById('lmfwc-switch-to-react');
+            if (!button) return;
+
+            button.addEventListener('click', function() {
+                button.disabled = true;
+                button.style.opacity = '0.7';
+                button.innerHTML = 'Switching...';
+
+                var formData = new FormData();
+                formData.append('action', 'lmfwc_toggle_react_ui');
+                formData.append('security', '<?php echo esc_js($nonce); ?>');
+                formData.append('enabled', 'yes');
+
+                fetch('<?php echo esc_url($ajax_url); ?>', {
+                    method: 'POST',
+                    body: formData
+                })
+                    .then(function(response) { return response.json(); })
+                    .then(function(result) {
+                        if (result.success && result.data.redirect_url) {
+                            window.location.href = result.data.redirect_url;
+                        } else {
+                            window.location.reload();
+                        }
+                    })
+                    .catch(function() {
+                        button.disabled = false;
+                        button.style.opacity = '1';
+                        button.innerHTML = 'Switch to Modern UI';
+                    });
+            });
+        });
+    </script>
+    <?php
 }
 add_filter('lmfwc_duplicate', 'lmfwc_duplicate', 10, 2);
 

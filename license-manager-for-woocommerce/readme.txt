@@ -2,9 +2,9 @@
 Contributors: wpexpertsio
 Tags: license key, license manager, woocommerce, software license, serial key, manager, woocommerce, wordpress
 Requires at least: 4.7
-Tested up to: 7.0
-Stable tag: 3.0.20
-Requires PHP: 7.0
+Tested up to: 7.2
+Stable tag: 3.1.1
+Requires PHP: 7.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -16,7 +16,7 @@ From automatic license key generation and instant email delivery to encrypted st
 The License Manager for WooCommerce allows you to easily sell and manage all of your digital license keys, serial key inventories, and software license records from one centralized license management dashboard.
 With features like the bulk importer, automatic license delivery, automatic stock management, and database encryption, your shop can handle every key, software license, and digital license more efficiently than ever.
 
-**[🚀 Go Pro](https://licensemanager.at/pricing/?utm_source=wp_org&utm_medium=readme&utm_campaign=go_pro)** | **[💻 Live Demo](https://tastewp.com/create/NMS/8.4/latest_wp/license-manager-for-woocommerce%2Cwoocommerce/tastewp-default/?redirect=admin.php%3Fpage=wc-settings%26tab=lmfwc_settings&ni=true)** | **[📘  Documentation](https://licensemanager.at/docs/?utm_source=wp_org&utm_medium=readme&utm_campaign=documentation)** | **[💬 Support](https://licensemanager.at/get-in-touch/?utm_source=wp_org&utm_medium=readme&utm_campaign=contact_us)**
+**[🚀 Go Pro](https://licensemanager.at/pricing/?utm_source=wp_org&utm_medium=readme&utm_campaign=go_pro)** | **[💻 Live Demo](https://tastewp.com/create/NMS/8.4/latest_wp/license-manager-for-woocommerce%2Cwoocommerce/tastewp-default/?redirect=admin.php%3Fpage=wc-settings%26tab=lmfwc_settings&ni=true)** | **[📘  Documentation](https://licensemanager.at/documentation/getting-started/introduction/?utm_source=wp_org&utm_medium=readme&utm_campaign=documentation)** | **[💬 Support](https://licensemanager.at/get-in-touch/?utm_source=wp_org&utm_medium=readme&utm_campaign=contact_us)**
 
 [youtube https://www.youtube.com/watch?v=E_GWMqzYLcs]
 #### Who WooCommerce License Manager is For
@@ -109,23 +109,23 @@ View License Manager for WooCommerce Pro **[pricing plans](https://www.licensema
 * Backward compatible with Digital License Manager for smooth migration of existing software license and serial key records.
 
 #### API For License Key Management 
-The plugin also offers additional endpoints for manipulating licenses, software license records, generator resources, and serial key assignments. These routes are authorized via API keys (generated through the plugin settings) and accessed via the WordPress API using the built-in WooCommerce license key manager infrastructure. An extensive **[API documentation](https://www.licensemanager.at/docs/rest-api/getting-started/api-keys)** is also available.
+The plugin also offers additional endpoints for manipulating licenses, software license records, generator resources, and serial key assignments. These routes are authorized via API keys (generated through the plugin settings) and accessed via the WordPress API using the built-in WooCommerce license key manager infrastructure. An extensive **[API documentation](https://licensemanager.at/documentation/getting-started/general-settings/rest-api/)** is also available.
 
 #### Need help? 
 If you have any feature requests, need more hooks, or have even found a bug related to your software license, serial key, or key manager, please let us know in the support forum or e-mail us at support@wpexperts.io. 
 
-You can also check out the **[documentation](https://www.licensemanager.at/docs/)**, which contains the most essential information on what the plugin can do to manage your software license, serial key, and complete key manager workflow.
+You can also check out the **[documentation](https://licensemanager.at/documentation/getting-started/introduction/)**, which contains the most essential information on what the plugin can do to manage your software license, serial key, and complete key manager workflow.
 
 
 #### Important
 
 The plugin will create two files inside the `wp-content/uploads/lmfwc-files` folder. These files (`defuse.txt` and `secret.txt`) contain cryptographic secrets which are automatically generated if they don't exist. These cryptographic secrets are used to encrypt, decrypt and hash your license keys. Once they are generated please **back them up somewhere safe**. In case you lose these two files your encrypted license keys inside the database will remain forever lost!
 
-If you would like to contribute to any of these [libraries](https://www.licensemanager.at/docs/rest-api/libraries/node-js) in these languages (Node.js, Python, PHP, Ruby, .NET, C, C#, C++, and Golang), please visit our library page for more details.
+If you would like to contribute to any of these [libraries](https://licensemanager.at/documentation/for-developer/libraries/overviews/) in these languages (Node.js, Python, PHP, Ruby, .NET, C, C#, C++, and Golang), please visit our library page for more details.
 
 #### Note
 
-Few features like user license display on account page and license certification are fork from Digital License Manager plugin by Darko Gjorgjijoski and we have changed the code according to our need.
+Few features like user license display on account page and license certification are fork from Digital License Manager plugin by Darko Gjorgjijoski and we have changed the code according to our need.
 
 == Installation ==
 
@@ -150,11 +150,11 @@ The plugin will create two files inside the `wp-content/uploads/lmfwc-files` fol
 
 = Is there a documentation? =
 
-Yes, there is! An extensive documentation describing the plugin features and functionality in detail can be found on the [plugin homepage](https://www.licensemanager.at/docs/).
+Yes, there is! An extensive documentation describing the plugin features and functionality in detail can be found on the [plugin homepage](https://licensemanager.at/documentation/getting-started/introduction/).
 
 = What about the API documentation? =
 
-Again, yes! Here you can find the [API Documentation](https://www.licensemanager.at/docs/rest-api/getting-started/requirements) detailing all the new endpoint requests and responses. Have fun!
+Again, yes! Here you can find the [API Documentation](https://licensemanager.at/documentation/getting-started/general-settings/rest-api/) detailing all the new endpoint requests and responses. Have fun!
 
 = Does the plugin work with variable products? =
 
@@ -187,6 +187,19 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 8. REST API
 
 == Changelog ==
+##### 3.1.1 - 2026-12-21
+- Improved - Minor bug fixes and improvements
+
+##### 3.1 - 2026-12-21
+- New - Fast React admin for Dashboard, License Keys, Generators, and Activations. Lists stay responsive with large license sets.
+- New - Switch between the new admin and the classic screens from the plugin pages.
+- Security - Encryption secrets use the wordpress.org layout in wp-content/uploads/lmfwc-files/ (defuse.txt and secret.txt with .htaccess). Upgrades copy keys back from older private or database storage when needed.
+- Fixed - Creating a license with an order and an expiry no longer causes a server error.
+- Fixed - Plugin settings are kept when the plugin is deactivated and activated again.
+- Fixed - CSV and TXT import works when private storage is not writable.
+- Fixed - REST license list and validate stay compatible with 3.0.20 clients.
+- Tweak - Requires PHP 7.4.
+- Tweak - Plugins screen includes a Rollback snippet so a downgrade to 3.0.20 can still read licenses.
 
 ##### 3.0.20 - 2026-08-07
 - Tweak - Freemius SDK update
@@ -456,6 +469,9 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 - Initial release.
 
 == Upgrade Notice ==
+
+= 3.0.22 =
+Back up wp-content/uploads/lmfwc-files/defuse.txt and secret.txt after upgrading. Use Plugins > License Manager > Rollback snippet for wp-config constants if you move hosts or need a portable copy.
 
 = 3.0.11 =
 - Fixed - Generators edited options.

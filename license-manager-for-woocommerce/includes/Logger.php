@@ -168,6 +168,18 @@ class Logger
             mkdir(LMFWC_LOG_DIR);
         }
 
+        // Keep log files from being directly downloadable on Apache hosts.
+        if (!file_exists(LMFWC_LOG_DIR . '.htaccess')) {
+            file_put_contents(
+                LMFWC_LOG_DIR . '.htaccess',
+                "<IfModule mod_authz_core.c>\n    Require all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n    Order allow,deny\n    Deny from all\n</IfModule>\n"
+            );
+        }
+
+        if (!file_exists(LMFWC_LOG_DIR . 'index.php')) {
+            file_put_contents(LMFWC_LOG_DIR . 'index.php', "<?php\n// Silence is golden.\n");
+        }
+
         if (!isset($log_files[$filename])) {
             $log_files[$filename] = fopen(LMFWC_LOG_DIR . $filename, 'ab');
 

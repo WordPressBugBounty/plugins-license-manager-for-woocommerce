@@ -352,48 +352,211 @@ form#lmfwc-license-table {
 }
 
 /* Plugin Menu - Single Unified Block/Badge */
+#adminmenu a[href*="lmfwc_dashboard"],
 #adminmenu a[href*="lmfwc_licenses"],
 #adminmenu a[href*="lmfwc_generators"],
 #adminmenu a[href*="lmfwc_activations"],
 #adminmenu a[href*="lmfwc_products_installed_on"],
 #adminmenu a[href*="lmfwc_applications"],
-#adminmenu a[href*="lmfwc_upgrade_to_pro"] {
+#adminmenu a[href*="lmfwc_api_logs"],
+#adminmenu a[href*="lmfwc_mobile_app"],
+#adminmenu a[href*="lmfwc_sdks"] {
     position: relative;
     margin: 0 2px !important;
-    border-left: 3px solid #6C5DD3 !important;
-    border-right: 3px solid #6C5DD3 !important;
+    border-left: 2px solid #6C5DD3 !important;
+    border-right: 2px solid #6C5DD3 !important;
     transition: all 0.2s ease !important;
     display: flex;
     justify-content: space-between;
 }
 
 /* First item - top rounded corners */
-#adminmenu a[href*="lmfwc_licenses"] {
+#adminmenu a[href*="lmfwc_dashboard"] {
     margin-top: 8px !important;
     border-radius: 8px 8px 0 0 !important;
 }
 
-/* Last item - bottom rounded corners */
-#adminmenu a[href*="lmfwc_upgrade_to_pro"] {
-    margin-bottom: 8px !important;
-    border-radius: 0 0 8px 8px !important;
-    
+#adminmenu .wp-submenu li:has(> a[href*="lmfwc_upgrade_to_pro"]),
+#adminmenu .wp-submenu li.lmfwc-upgrade-to-pro-item {
+    padding: 4px 6px 7px !important;
+    border-left: 2px solid #6C5DD3;
+    border-right: 2px solid #6C5DD3;
+    border-bottom: 2px solid #6C5DD3;
+    border-radius: 0 0 8px 8px;
+    margin: 0 2px 8px !important;
+    background: transparent;
+}
+
+#adminmenu .wp-submenu li:has(> a[href*="lmfwc_upgrade_to_pro"]):hover,
+#adminmenu .wp-submenu li.lmfwc-upgrade-to-pro-item:hover {
+    background: transparent;
+}
+
+#adminmenu a[href*="lmfwc_upgrade_to_pro"],
+#adminmenu a.lmfwc-upgrade-to-pro {
+    display: block !important;
+    margin: 0 !important;
+    padding: 8px 8px 7px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    border: 1px solid rgba(167, 139, 250, 0.18) !important;
+    border-radius: 8px !important;
+    background: rgba(109, 62, 247, 0.12) !important;
+    box-shadow: none;
+    white-space: normal !important;
+    line-height: 1.25 !important;
+    overflow: hidden;
+}
+
+#adminmenu a[href*="lmfwc_upgrade_to_pro"]:hover,
+#adminmenu a[href*="lmfwc_upgrade_to_pro"]:focus,
+#adminmenu a[href*="lmfwc_upgrade_to_pro"]:focus-visible,
+#adminmenu a.lmfwc-upgrade-to-pro:hover,
+#adminmenu a.lmfwc-upgrade-to-pro:focus,
+#adminmenu a.lmfwc-upgrade-to-pro:focus-visible {
+    background: rgba(109, 62, 247, 0.18) !important;
+    color: #FFFFFF !important;
+    box-shadow: none;
+}
+
+#adminmenu a[href*="lmfwc_upgrade_to_pro"] .wp-menu-name,
+#adminmenu a[href*="lmfwc_upgrade_to_pro"] .wp-menu-image,
+#adminmenu a.lmfwc-upgrade-to-pro .wp-menu-name,
+#adminmenu a.lmfwc-upgrade-to-pro .wp-menu-image {
+    display: none;
+}
+
+#adminmenu .lmfwc-unlock-pro-card {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    width: 100%;
+}
+
+#adminmenu .lmfwc-unlock-pro-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+}
+
+#adminmenu .lmfwc-unlock-pro-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    margin-top: 1px;
+    flex-shrink: 0;
+    border-radius: 0;
+    color: #C4B5FD;
+    background: none;
+    box-shadow: none;
+}
+
+#adminmenu .lmfwc-unlock-pro-icon svg {
+    display: block;
+}
+
+#adminmenu .lmfwc-unlock-pro-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+#adminmenu .lmfwc-unlock-pro-title {
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0;
+}
+
+#adminmenu .lmfwc-unlock-pro-text {
+    color: rgba(226, 232, 240, 0.68);
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 1.35;
+    white-space: normal;
+}
+
+#adminmenu .lmfwc-unlock-pro-cta {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    min-height: 24px;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 6px;
+    background: #6D3EF7;
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0;
+    box-shadow: none;
+}
+
+#adminmenu .lmfwc-unlock-pro-cta::after {
+    display: none;
+}
+
+#adminmenu .lmfwc-unlock-pro-arrow {
+    font-size: 11px;
+    line-height: 1;
+    transition: transform 0.15s ease;
+}
+
+#adminmenu a[href*="lmfwc_upgrade_to_pro"]:hover .lmfwc-unlock-pro-cta,
+#adminmenu a.lmfwc-upgrade-to-pro:hover .lmfwc-unlock-pro-cta {
+    background: #5B2FE0;
+}
+
+#adminmenu a[href*="lmfwc_upgrade_to_pro"]:hover .lmfwc-unlock-pro-arrow,
+#adminmenu a.lmfwc-upgrade-to-pro:hover .lmfwc-unlock-pro-arrow {
+    transform: translateX(2px);
+}
+
+#adminmenu.folded .lmfwc-unlock-pro-copy,
+#adminmenu.folded .lmfwc-unlock-pro-cta,
+.auto-fold #adminmenu.folded .lmfwc-unlock-pro-copy,
+.auto-fold #adminmenu.folded .lmfwc-unlock-pro-cta {
+    display: none;
+}
+
+#adminmenu.folded a[href*="lmfwc_upgrade_to_pro"],
+#adminmenu.folded a.lmfwc-upgrade-to-pro,
+.auto-fold #adminmenu.folded a[href*="lmfwc_upgrade_to_pro"],
+.auto-fold #adminmenu.folded a.lmfwc-upgrade-to-pro {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    padding: 8px !important;
 }
 
 /* Middle items - connected with divider */
 #adminmenu a[href*="lmfwc_generators"],
 #adminmenu a[href*="lmfwc_activations"],
+#adminmenu a[href*="lmfwc_licenses"],
 #adminmenu a[href*="lmfwc_products_installed_on"],
-#adminmenu a[href*="lmfwc_applications"] {
+#adminmenu a[href*="lmfwc_applications"],
+#adminmenu a[href*="lmfwc_api_logs"],
+#adminmenu a[href*="lmfwc_mobile_app"],
+#adminmenu a[href*="lmfwc_sdks"] {
     
 }
 
 /* Active state */
+#adminmenu li.current > a[href*="lmfwc_dashboard"],
 #adminmenu li.current > a[href*="lmfwc_licenses"],
 #adminmenu li.current > a[href*="lmfwc_generators"],
 #adminmenu li.current > a[href*="lmfwc_activations"],
 #adminmenu li.current > a[href*="lmfwc_products_installed_on"],
 #adminmenu li.current > a[href*="lmfwc_applications"],
+#adminmenu li.current > a[href*="lmfwc_api_logs"],
+#adminmenu li.current > a[href*="lmfwc_mobile_app"],
+#adminmenu li.current > a[href*="lmfwc_sdks"],
 #adminmenu li.current > a[href*="lmfwc_upgrade_to_pro"] {
     border-right-color: #6C5DD3 !important;
 }
@@ -423,17 +586,40 @@ form#lmfwc-license-table {
 
 /* Style the PRO badges */
 #adminmenu .lmfwc-pro-badge-small {
-    display: inline-block;
-    background: linear-gradient(135deg, #6C5DD3 0%, #4f8cff 100%);
-    color: #fff;
-    font-size: 9px;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    isolation: isolate;
+    background: linear-gradient(135deg, #7C4DFF 0%, #6D3EF7 55%, #5B2FE0 100%);
+    color: #FFFFFF;
+    font-size: 8px;
     font-weight: 700;
-    padding: 2px 6px;
-    border-radius: 10px;
-    margin-left: 6px;
+    min-width: 24px;
+    height: 14px;
+    padding: 0 3px;
+    border-radius: 4px;
+    margin-left: 5px;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
-    box-shadow: 0 2px 4px rgba(108, 93, 211, 0.3);
+    letter-spacing: 0;
+    line-height: 1;
     vertical-align: middle;
-    line-height: 1.4;
+    box-shadow: none;
+}
+
+#adminmenu .lmfwc-pro-badge-small::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+    transform: translateX(-120%) skewX(-20deg);
+    animation: lmfwc-pro-badge-shine 2.2s ease-in-out infinite;
+    pointer-events: none;
+}
+
+@keyframes lmfwc-pro-badge-shine {
+    0% { transform: translateX(-120%) skewX(-20deg); }
+    100% { transform: translateX(220%) skewX(-20deg); }
 }

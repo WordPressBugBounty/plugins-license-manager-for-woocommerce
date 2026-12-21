@@ -6,7 +6,8 @@ defined('ABSPATH') || exit;
 <style>
     .lmfwc-settings-grid { display:flex; gap:30px; align-items:flex-start; }
     .lmfwc-settings-main { flex:1 1 0; }
-    .lmfwc-sidebar { width:320px; }
+    .lmfwc-sidebar { width:320px; flex-shrink: 0; }
+    #lmfwc-pro-sidebar-root { width: 100%; min-height: 200px; }
     form#mainform { padding: 0px 0px 0px !important; }
     .lmfwc-sidebar {top: 115px;}
     body.woocommerce_page_wc-settings #mainform nav {margin: 0 0px 16px 0px;}
@@ -37,6 +38,13 @@ defined('ABSPATH') || exit;
                 <span><?php esc_html_e('REST API', 'license-manager-for-woocommerce');?></span>
             </a>
         | </li>
+        <?php if (defined('LMFWC_ENABLE_LICENSE_NOTIFICATIONS') && LMFWC_ENABLE_LICENSE_NOTIFICATIONS) : ?>
+        <li>
+            <a href="<?php echo esc_url($urlNotifications); ?>" class="<?= $section === 'notifications' ? 'current' : '';?>">
+                <span><?php esc_html_e('Notifications', 'license-manager-for-woocommerce');?></span>
+            </a>
+        | </li>
+        <?php endif; ?>
         <li>
             <a href="<?php echo esc_url($urlTools); ?>" class="<?= $section === 'tools' ? 'current' : '';?>">
                 <span><?php esc_html_e('Tools', 'license-manager-for-woocommerce');?></span>
@@ -83,6 +91,10 @@ defined('ABSPATH') || exit;
             <?php include_once 'settings/rest-api-key.php'; ?>
 
         <?php endif; ?>
+
+    <?php elseif ($section === 'notifications' && defined('LMFWC_ENABLE_LICENSE_NOTIFICATIONS') && LMFWC_ENABLE_LICENSE_NOTIFICATIONS): ?>
+
+        <?php do_settings_sections('lmfwc_notifications'); ?>
 
     <?php elseif ($section === 'tools'): ?>
 

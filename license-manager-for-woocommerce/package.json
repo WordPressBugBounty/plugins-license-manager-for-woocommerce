@@ -1,0 +1,57 @@
+{
+  "name": "license-manager-for-woocommerce-free",
+  "title": "License Manager For WooCommerce Free",
+  "version": "3.1",
+  "description": "License Manager For WooCommerce Free SPA",
+  "author": {
+    "name": "WPExperts",
+    "email": "support@wpexperts.io"
+  },
+  "license": "GPL-3.0-or-later",
+  "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/modifiers": "^9.0.0",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@fontsource/jetbrains-mono": "^5.2.8",
+    "@fontsource/public-sans": "^5.2.7",
+    "@mui/icons-material": "7.3.5",
+    "@mui/material": "7.3.5",
+    "@mui/system": "7.3.5",
+    "@mui/utils": "7.3.5",
+    "@mui/x-date-pickers": "^8.27.0",
+    "@mui/x-date-pickers-pro": "^8.27.0",
+    "@tanstack/react-query": "^5.90.12",
+    "@woocommerce/components": "^13.1.0",
+    "@woocommerce/data": "^6.0.0",
+    "@woocommerce/date": "^4.0.0",
+    "@woocommerce/settings": "^1.0.0",
+    "@woocommerce/woocommerce-rest-api": "^1.0.1",
+    "@wordpress/api-fetch": "^7.45.0",
+    "@wordpress/hooks": "^4.45.0",
+    "@wordpress/i18n": "^6.18.0",
+    "apexcharts": "^5.3.6",
+    "axios": "^1.9.0",
+    "date-fns": "^4.1.0",
+    "framer-motion": "^12.23.26",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.2",
+    "qrcode": "^1.5.4",
+    "react-apexcharts": "^1.9.0",
+    "react-datepicker": "^9.1.0",
+    "react-router-dom": "^7.10.1",
+    "recharts": "^2.15.0"
+  },
+  "devDependencies": {
+    "@wordpress/dependency-extraction-webpack-plugin": "^6.36.0",
+    "@wordpress/scripts": "^32.1.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "scripts": {
+    "start": "wp-scripts start",
+    "build": "wp-scripts build"
+  }
+}

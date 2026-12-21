@@ -38,7 +38,7 @@ class Generator
         for ($i=0; $i < $chunks; $i++) {
             // add n random characters from $charset to chunk, where n = $chunkLength
             for ($j = 0; $j < $chunkLength; $j++) {
-                $licenseString .= $charset[rand(0, $charsetLength - 1)];
+                $licenseString .= $charset[random_int(0, $charsetLength - 1)];
             }
             // do not add the separator on the last iteration
             if ($i < $chunks - 1) {
@@ -68,7 +68,7 @@ class Generator
         $maxPossibleKeys = pow($uniqueCharacters, $generator->getChunks() * $generator->getChunkLength());
 
         if ($amount > $maxPossibleKeys) {
-            Logger::exception(array($amount, $licenses, $generator));
+            Logger::exception(new Exception('License generation request exceeds the available combinations.'));
             throw new Exception('It\'s not possible to generate that many keys with the given parameters, there are not enough combinations. Please review your inputs.');
         }
 

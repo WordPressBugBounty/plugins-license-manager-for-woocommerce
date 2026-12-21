@@ -242,6 +242,8 @@ class License
             if ($license->getStatus() == LicenseStatusEnum::ACTIVE) {
                 apply_filters('lmfwc_stock_increase', $productId);
             }
+
+            do_action('lmfwc_web_hook_triger', 'lmfwc_add_license', $license);
         }
 
         else {

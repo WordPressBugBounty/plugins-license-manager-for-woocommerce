@@ -72,6 +72,11 @@ class Authentication
             return $userId;
         }
 
+        // If a Nonce is present, let WordPress handle the authentication (Standard Cookie Auth)
+        if (isset($_SERVER['HTTP_X_WP_NONCE']) || isset($_GET['_wpnonce'])) {
+            return $userId;
+        }
+
         if (is_ssl() || Settings::get('lmfwc_disable_api_ssl')) {
             $userId = $this->performBasicAuthentication();
         }
@@ -218,7 +223,7 @@ class Authentication
     {
         global $wpdb;
 
-        $consumerKey = wc_api_hash(sanitize_text_field($consumerKey));
+        $consumerKey = lmfwc_api_hash($consumerKey);
         $user        = $wpdb->get_row(
             $wpdb->prepare(
                 "

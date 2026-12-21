@@ -24,7 +24,6 @@ class MyAccount
         add_action( 'woocommerce_account_view-license-keys_endpoint', array( $this, 'viewLicenseKeys'));
         add_action( 'lmfwc_myaccount_licenses_single_page_end',       array( $this, 'addSingleLicenseActivationsTable' ), 10, 5 );
         add_action( 'wp_loaded',                                      array( $this, 'handleCustomActions'));
-        flush_rewrite_rules(true);
     }
 
     public function handleCustomActions() {
@@ -423,6 +422,8 @@ class MyAccount
         $pdf->setPaper('A4', 'landscape');
         $pdf->render();
         $pdf->stream(date('Y-m-d') . '_license_certificate.pdf', array('attachment'=>true));
+        // Stop here, otherwise WordPress appends the My Account HTML after the PDF bytes.
+        exit;
     }
 
 

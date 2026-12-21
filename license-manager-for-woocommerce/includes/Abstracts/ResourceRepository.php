@@ -198,6 +198,41 @@ abstract class ResourceRepository extends Singleton implements RepositoryInterfa
     }
 
     /**
+     * Retrieves a bounded page of table rows.
+     *
+     * @param int $page
+     * @param int $perPage
+     *
+     * @return bool|ResourceModel[]
+     */
+    public function findAllPaginated($page = 1, $perPage = 50)
+    {
+        global $wpdb;
+
+        $page    = max(1, absint($page));
+        $perPage = min(100, max(1, absint($perPage)));
+        $offset  = ($page - 1) * $perPage;
+        $result  = $wpdb->get_results(
+            $wpdb->prepare(
+                "SELECT {$this->primaryKey} FROM {$this->table} ORDER BY {$this->primaryKey} DESC LIMIT %d OFFSET %d;",
+                $perPage,
+                $offset
+            )
+        );
+
+        if (!$result) {
+            return false;
+        }
+
+        $returnValue = array();
+        foreach ($result as $row) {
+            $returnValue[] = $this->find($row->{$this->primaryKey});
+        }
+
+        return $returnValue;
+    }
+
+    /**
      * Retrieves multiple table rows as an array, filtered by the query.
      *
      * @param array       $query

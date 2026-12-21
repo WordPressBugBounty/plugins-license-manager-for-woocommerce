@@ -412,7 +412,7 @@ class General
         );
 
         // Routes that belong to the Pro version and should be shown as disabled teasers
-        $proRoutes = array('023', '024', '025', '026', '027', '028', '029');
+        $proRoutes = array('024', '025', '026', '027', '028', '029');
         if (array_key_exists($field, $this->settings)) {
             $value = $this->settings[$field];
         }
@@ -474,7 +474,7 @@ class General
             sprintf(
                  /* translators: %1$s: date format merge code, %2$s: time format merge code, %3$s: general settings URL, %4$s: link to date and time formatting documentation */
                 __('The complete <b>API documentation</b> can be found <a href="%s" target="_blank" rel="noopener">here</a>.', 'license-manager-for-woocommerce'),
-                'https://www.licensemanager.at/docs/rest-api/getting-started/api-keys'
+                'https://licensemanager.at/documentation/getting-started/general-settings/rest-api/'
             )
         );
         
@@ -677,7 +677,6 @@ This page will be used when "License Activation QRCode" is enabled in the QR Cod
         $field = 'lmfwc_api_activity_log';
         $value = isset($this->settings[$field]) && $this->settings[$field] ? true : false;
         $logfile = sprintf('lmfwc-api-activity-%s.log', date('Y-m-d'));
-        $logurl = LMFWC_PLUGIN_URL . 'logs/' . $logfile;
         $html = '<fieldset>';
 
         // Row: label on the left, toggle on the right
@@ -687,7 +686,7 @@ This page will be used when "License Activation QRCode" is enabled in the QR Cod
         $html .= '</div>';
 
         // Description with filename and view link
-        $html .= sprintf('<p class="description" style="margin-top:8px;">%s <code style="background:#f4f4f4;padding:2px 6px;border-radius:3px;">%s</code><br /><a href="%s" target="_blank">%s</a></p>', esc_html__('Enable to log api activitites inside', 'license-manager-for-woocommerce'), esc_html($logfile), esc_url($logurl), esc_html__('View Log', 'license-manager-for-woocommerce'));
+        $html .= sprintf('<p class="description" style="margin-top:8px;">%s <code style="background:#f4f4f4;padding:2px 6px;border-radius:3px;">%s</code></p>', esc_html__('Enable to log api activitites inside', 'license-manager-for-woocommerce'), esc_html($logfile));
 
         $html .= '</fieldset>';
 
@@ -699,7 +698,6 @@ This page will be used when "License Activation QRCode" is enabled in the QR Cod
         $field = 'lmfwc_api_exception_log';
         $value = isset($this->settings[$field]) && $this->settings[$field] ? true : false;
         $logfile = sprintf('lmfwc-api-exceptions-%s.log', date('Y-m-d'));
-        $logurl = LMFWC_PLUGIN_URL . 'logs/' . $logfile;
         $html = '<fieldset>';
 
         // Row: label on the left, toggle on the right
@@ -709,7 +707,7 @@ This page will be used when "License Activation QRCode" is enabled in the QR Cod
         $html .= '</div>';
 
         // Description with filename and view link
-        $html .= sprintf('<p class="description" style="margin-top:8px;">%s <code style="background:#f4f4f4;padding:2px 6px;border-radius:3px;">%s</code><br /><a href="%s" target="_blank">%s</a></p>', esc_html__('Enable to log api exceptions inside', 'license-manager-for-woocommerce'), esc_html($logfile), esc_url($logurl), esc_html__('View Log', 'license-manager-for-woocommerce'));
+        $html .= sprintf('<p class="description" style="margin-top:8px;">%s <code style="background:#f4f4f4;padding:2px 6px;border-radius:3px;">%s</code></p>', esc_html__('Enable to log api exceptions inside', 'license-manager-for-woocommerce'), esc_html($logfile));
 
         $html .= '</fieldset>';
 
@@ -721,7 +719,6 @@ This page will be used when "License Activation QRCode" is enabled in the QR Cod
         $field = 'lmfwc_api_output_log';
         $value = isset($this->settings[$field]) && $this->settings[$field] ? true : false;
         $logfile = sprintf('lmfwc-api-output-%s.log', date('Y-m-d'));
-        $logurl = LMFWC_PLUGIN_URL . 'logs/' . $logfile;
         $html = '<fieldset>';
 
         // Row: label on the left, toggle on the right
@@ -731,7 +728,7 @@ This page will be used when "License Activation QRCode" is enabled in the QR Cod
         $html .= '</div>';
 
         // Description with filename and view link
-        $html .= sprintf('<p class="description" style="margin-top:8px;">%s <code style="background:#f4f4f4;padding:2px 6px;border-radius:3px;">%s</code><br /><a href="%s" target="_blank">%s</a></p>', esc_html__('Enable to log api output inside', 'license-manager-for-woocommerce'), esc_html($logfile), esc_url($logurl), esc_html__('View Log', 'license-manager-for-woocommerce'));
+        $html .= sprintf('<p class="description" style="margin-top:8px;">%s <code style="background:#f4f4f4;padding:2px 6px;border-radius:3px;">%s</code></p>', esc_html__('Enable to log api output inside', 'license-manager-for-woocommerce'), esc_html($logfile));
 
         $html .= '</fieldset>';
 

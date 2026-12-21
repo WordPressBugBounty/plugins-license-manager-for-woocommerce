@@ -31,13 +31,14 @@ class Import
     {
         $duplicateLicenseKeys = array();
         $licenseKeys          = null;
-        $ext                  = pathinfo($_FILES['file']['name'], PATHINFO_EXTENSION);
+        $uploadName = isset($_FILES['file']['name']) ? $_FILES['file']['name'] : '';
+        $ext                  = pathinfo($uploadName, PATHINFO_EXTENSION);
         $mimes                = array('application/vnd.ms-excel', 'text/plain', 'text/csv', 'text/tsv');
-        $fileName             = $_FILES['file']['tmp_name'];
-        $filePath             = LMFWC_ASSETS_DIR . self::TEMP_IMPORT_FILE;
+        $fileName = isset($_FILES['file']['tmp_name']) ? $_FILES['file']['tmp_name'] : '';
+        $fileType = isset($_FILES['file']['type']) ? $_FILES['file']['type'] : '';
 
         // Validate the file extension
-        if (!in_array($ext, array('txt', 'csv')) || !in_array($_FILES['file']['type'], $mimes)) {
+        if (!in_array($ext, array('txt', 'csv')) || !in_array($fileType, $mimes)) {
             AdminNotice::error(__('Invalid file type, only TXT and CSV allowed.', 'license-manager-for-woocommerce'));
 
             wp_redirect(
@@ -50,14 +51,14 @@ class Import
             exit();
         }
 
-        // File upload file, return with error.
-        if (!move_uploaded_file($fileName, $filePath)) {
+        // Read PHP's upload directly so import works when private storage is unavailable.
+        if (!$fileName || !is_uploaded_file($fileName)) {
             return null;
         }
 
         // Handle TXT file uploads
         if ($ext == 'txt') {
-            $licenseKeys = file(LMFWC_ASSETS_DIR . self::TEMP_IMPORT_FILE, FILE_IGNORE_NEW_LINES);
+            $licenseKeys = file($fileName, FILE_IGNORE_NEW_LINES);
 
             // Check for invalid file contents.
             if (!is_array($licenseKeys)) {
@@ -77,7 +78,7 @@ class Import
         elseif ($ext == 'csv') {
             $licenseKeys = array();
 
-            if (($handle = fopen(LMFWC_ASSETS_DIR . self::TEMP_IMPORT_FILE, 'r')) !== FALSE) {
+            if (($handle = fopen($fileName, 'r')) !== FALSE) {
                 while (($data = fgetcsv($handle, 1000, ',')) !== FALSE) {
                     if ($data && is_array($data) && count($data) > 0) {
                         $licenseKeys[] = $data[0];
@@ -116,9 +117,6 @@ class Import
                 exit();
             }
         }
-        // Delete the temporary file now that we're done.
-        unlink(LMFWC_ASSETS_DIR . self::TEMP_IMPORT_FILE);
-
         return $licenseKeys;
     }
 

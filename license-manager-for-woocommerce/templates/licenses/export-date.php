@@ -1,4 +1,4 @@
-<form method="post" id="export_by_date_form" action="<?php echo esc_url( admin_url( 'admin.php?page=lmfwc_licenses&action=process_date_export&_wpnonce=fc1129165a' ) ); ?>" id="lmfwc-license-table">
+<form method="post" id="export_by_date_form" action="<?php echo esc_url( admin_url( 'admin.php?page=lmfwc_licenses&action=process_date_export&_wpnonce=' . wp_create_nonce('export_date') ) ); ?>">
 <h2> Export License Keys by Date (CSV) </h2> 
 <p> <i> - Select the date range to export the License Keys created between </i> </p>
 <hr/>

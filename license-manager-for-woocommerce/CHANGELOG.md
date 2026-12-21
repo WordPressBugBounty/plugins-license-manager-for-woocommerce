@@ -1,3 +1,14 @@
+##### 3.0.21 - 2026-12-21
+- New - Fast React admin for Dashboard, License Keys, Generators, and Activations. Lists stay responsive with large license sets.
+- New - Switch between the new admin and the classic screens from the plugin pages.
+- Security - Encryption secrets use the wordpress.org layout in wp-content/uploads/lmfwc-files/ (defuse.txt and secret.txt with .htaccess). Upgrades copy keys back from older private or database storage when needed.
+- Fixed - Creating a license with an order and an expiry no longer causes a server error.
+- Fixed - Plugin settings are kept when the plugin is deactivated and activated again.
+- Fixed - CSV and TXT import works when private storage is not writable.
+- Fixed - REST license list and validate stay compatible with 3.0.20 clients.
+- Tweak - Requires PHP 7.4.
+- Tweak - Plugins screen includes a Rollback snippet so a downgrade to 3.0.20 can still read licenses.
+
 ##### 3.0.18 - 2026-05-21
 - Tweak - Code improvement 
 

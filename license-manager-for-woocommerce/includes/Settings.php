@@ -42,6 +42,9 @@ class Settings
         // Initialize the settings classes
         new Settings\General();
         new Settings\WooSettings();
+        if (defined('LMFWC_ENABLE_LICENSE_NOTIFICATIONS') && LMFWC_ENABLE_LICENSE_NOTIFICATIONS) {
+            new Settings\Notifications();
+        }
         new Settings\Tools();
         add_action( 'wp_ajax_lmfwc_handle_tool_process', array( $this, 'handleToolProcess' ), 50 );
 

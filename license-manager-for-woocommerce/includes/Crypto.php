@@ -36,14 +36,14 @@ class Crypto
 
     /**
      * The hashing key
-     * 
+     *
      * @var string
      */
     private $keySecret;
 
     /**
      * Directory path to the plugin folder inside wp-content/uploads.
-     * 
+     *
      * @var string
      */
     private $uploads_dir;
@@ -71,14 +71,13 @@ class Crypto
      */
     private function setDefuse()
     {
-        /* When the cryptographic secrets are loaded into these constants, no other files are needed */
         if (defined('LMFWC_PLUGIN_DEFUSE')) {
-            $this->keyAscii = LMFWC_PLUGIN_DEFUSE;
+            $this->keyAscii = (string) LMFWC_PLUGIN_DEFUSE;
             return;
         }
 
         if (file_exists($this->uploads_dir . self::DEFUSE_FILE)) {
-            $this->keyAscii = file_get_contents($this->uploads_dir . self::DEFUSE_FILE);
+            $this->keyAscii = (string) file_get_contents($this->uploads_dir . self::DEFUSE_FILE);
         }
     }
 
@@ -87,14 +86,13 @@ class Crypto
      */
     private function setSecret()
     {
-        /* When the cryptographic secrets are loaded into these constants, no other files are needed */
         if (defined('LMFWC_PLUGIN_SECRET')) {
-            $this->keySecret = LMFWC_PLUGIN_SECRET;
+            $this->keySecret = (string) LMFWC_PLUGIN_SECRET;
             return;
         }
 
         if (file_exists($this->uploads_dir . self::SECRET_FILE)) {
-            $this->keySecret = file_get_contents($this->uploads_dir . self::SECRET_FILE);
+            $this->keySecret = (string) file_get_contents($this->uploads_dir . self::SECRET_FILE);
         }
     }
 
@@ -109,10 +107,14 @@ class Crypto
     private function loadEncryptionKeyFromConfig()
     {
         if (!$this->keyAscii) {
-            return '';
+            return null;
         }
 
-        return Key::loadFromAsciiSafeString($this->keyAscii);
+        try {
+            return Key::loadFromAsciiSafeString($this->keyAscii);
+        } catch (BadFormatException $ex) {
+            return null;
+        }
     }
 
     /**
@@ -127,7 +129,13 @@ class Crypto
      */
     public function encrypt($value)
     {
-        return DefuseCrypto::encrypt($value, $this->loadEncryptionKeyFromConfig());
+        $key = $this->loadEncryptionKeyFromConfig();
+
+        if (!($key instanceof Key)) {
+            return $value;
+        }
+
+        return DefuseCrypto::encrypt($value, $key);
     }
 
     /**
@@ -146,12 +154,20 @@ class Crypto
             return '';
         }
 
+        $key = $this->loadEncryptionKeyFromConfig();
+
+        if (!($key instanceof Key)) {
+            return '';
+        }
+
         try {
-            return DefuseCrypto::decrypt($cipher, $this->loadEncryptionKeyFromConfig());
+            return DefuseCrypto::decrypt($cipher, $key);
         } catch (WrongKeyOrModifiedCiphertextException $ex) {
             // An attack! Either the wrong key was loaded, or the cipher text has changed since it was created -- either
             // corrupted in the database or intentionally modified by someone trying to carry out an attack.
         }
+
+        return '';
     }
 
     /**
@@ -163,11 +179,15 @@ class Crypto
      */
     public function hash($value)
     {
+        if (!is_string($this->keySecret) || $this->keySecret === '') {
+            return '';
+        }
+
         return hash_hmac('sha256', $value, $this->keySecret);
     }
 
     public function activationHash( $license_key ) {
-        return sha1( sprintf( '%s%s%s%s', $license_key, lmfwc_rand_hash(), mt_rand( 10000, 1000000 ), lmfwc_clientIp() ) );
+        return sha1( sprintf( '%s%s%s%s', $license_key, lmfwc_rand_hash(), random_int( 10000, 1000000 ), lmfwc_clientIp() ) );
     }
 
 }

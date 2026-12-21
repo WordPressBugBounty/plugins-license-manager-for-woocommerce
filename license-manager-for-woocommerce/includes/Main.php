@@ -67,7 +67,7 @@ final class Main extends Singleton
 
         // Directories
         define('LMFWC_ASSETS_DIR',     LMFWC_ABSPATH       . 'assets/');
-        define('LMFWC_LOG_DIR',        LMFWC_ABSPATH       . 'logs/');
+        define('LMFWC_LOG_DIR',        LMFWC_ABSPATH . 'logs/');
         define('LMFWC_TEMPLATES_DIR',  LMFWC_ABSPATH       . 'templates/');
         define('LMFWC_MIGRATIONS_DIR', LMFWC_ABSPATH       . 'migrations/');
         define('LMFWC_CSS_DIR',        LMFWC_ASSETS_DIR    . 'css/');
@@ -242,6 +242,39 @@ final class Main extends Singleton
                     'ajaxurl' => admin_url('admin-ajax.php')
                 )
             );
+
+            $admin_js = plugin_dir_path(LMFWC_PLUGIN_FILE) . 'build/admin.js';
+            $admin_asset = plugin_dir_path(LMFWC_PLUGIN_FILE) . 'build/admin.asset.php';
+            $admin_deps = array('wp-element', 'wp-i18n');
+            $admin_ver = LMFWC_VERSION;
+            if (file_exists($admin_asset)) {
+                $asset = include $admin_asset;
+                if (is_array($asset)) {
+                    $admin_deps = isset($asset['dependencies']) ? $asset['dependencies'] : $admin_deps;
+                    $admin_ver = isset($asset['version']) ? $asset['version'] : $admin_ver;
+                }
+            } elseif (file_exists($admin_js)) {
+                $admin_ver = filemtime($admin_js);
+            }
+
+            wp_enqueue_script(
+                'lmfwc-admin-app',
+                plugins_url('build/admin.js', LMFWC_PLUGIN_FILE),
+                $admin_deps,
+                $admin_ver,
+                true
+            );
+
+            wp_localize_script('lmfwc-admin-app', 'lmfwcAdmin', array(
+                'restUrl' => rest_url('lmfwc/v2/'),
+                'nonce' => wp_create_nonce('wp_rest'),
+                'page' => 'settings',
+                'adminUrl' => admin_url('admin.php?page=wc-settings&tab=lmfwc_settings'),
+                'ajaxUrl' => admin_url('admin-ajax.php'),
+                'logoUrl' => LMFWC_ASSETS_URL . 'img/logo.png',
+                'logoIconUrl' => LMFWC_ASSETS_URL . 'img/logo-icon.png',
+                'isPro' => false,
+            ));
         }
     }
 
@@ -259,19 +292,15 @@ final class Main extends Singleton
             $newLinks = array(
                 'github' => sprintf(
                     '<a href="%s" target="_blank">%s</a>',
-                    'https://github.com/drazenbebic/license-manager',
+                    'https://licensemanager.at/documentation/for-developer/libraries/overviews/',
                     'GitHub'
                 ),
                 'docs' => sprintf(
                     '<a href="%s" target="_blank">%s</a>',
-                    'https://www.licensemanager.at/docs/',
+                    'https://licensemanager.at/documentation/getting-started/introduction/',
                     __('Documentation', 'license-manager-for-woocommerce')
-                ),
-                'donate' => sprintf(
-                    '<a href="%s" target="_blank">%s</a>',
-                    'https://www.licensemanager.at/donate/',
-                    __('Donate', 'license-manager-for-woocommerce')
                 )
+                
             );
 
             $links = array_merge($links, $newLinks);
@@ -311,14 +340,41 @@ final class Main extends Singleton
             LMFWC_PLUGIN_FILE,
             array('\LicenseManagerForWooCommerce\Setup', 'deactivate')
         );
-        register_uninstall_hook(
-            LMFWC_PLUGIN_FILE,
-            array('\LicenseManagerForWooCommerce\Setup', 'uninstall')
-        );
+
+        // Uninstall cleanup is disabled for now so license data stays in the database.
+        $uninstallable_plugins = (array) get_option('uninstall_plugins');
+        if (isset($uninstallable_plugins[LMFWC_PLUGIN_BASENAME])) {
+            unset($uninstallable_plugins[LMFWC_PLUGIN_BASENAME]);
+            update_option('uninstall_plugins', $uninstallable_plugins);
+        }
 
         add_action('admin_enqueue_scripts', array($this, 'adminEnqueueScripts'));
+        add_action('wp_ajax_lmfwc_toggle_react_ui', array($this, 'handleToggleReactUI'));
         add_filter('plugin_row_meta', array($this, 'pluginRowMeta'), 10, 2);
         add_filter('plugin_action_links_' . LMFWC_PLUGIN_BASENAME, array($this, 'pluginActionLinks'));
+    }
+
+    /**
+     * Handle the legacy/React admin UI preference switch.
+     *
+     * @return void
+     */
+    public function handleToggleReactUI()
+    {
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(array('message' => __('Permission denied', 'license-manager-for-woocommerce')));
+        }
+
+        check_ajax_referer('wp_rest', 'security');
+
+        $enabled = isset($_POST['enabled']) ? sanitize_text_field(wp_unslash($_POST['enabled'])) : 'yes';
+        $enabled = $enabled === 'no' ? 'no' : 'yes';
+        update_option('lmfwc_enable_react_ui', $enabled);
+
+        wp_send_json_success(array(
+            'message'      => __('UI preference updated', 'license-manager-for-woocommerce'),
+            'redirect_url' => admin_url('edit.php?post_type=product&page=lmfwc_licenses'),
+        ));
     }
 
     /**
@@ -334,6 +390,9 @@ final class Main extends Singleton
         $this->publicHooks();
 
         new Crypto();
+        if (class_exists(RollbackHelper::class)) {
+            new RollbackHelper();
+        }
         new Import();
         new Export();
         new AdminMenus();
@@ -349,6 +408,9 @@ final class Main extends Singleton
         if ($this->isPluginActive('woocommerce/woocommerce.php')) {
             new Integrations\WooCommerce\Controller();
         }
+
+        // After integrations register rewrite endpoints (e.g. My Account).
+        Setup::maybeFlushRewriteRulesOnUpdate();
 
         if (Settings::get('lmfwc_allow_duplicates')) {
             add_filter('lmfwc_duplicate', '__return_false', PHP_INT_MAX);
