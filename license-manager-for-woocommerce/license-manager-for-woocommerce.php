@@ -3,7 +3,7 @@
  * Plugin Name: License Manager for WooCommerce
  * Plugin URI: https://www.wpexperts.io/
  * Description: Easily sell and manage software license keys through your WooCommerce shop.
- * Version: 3.1.1
+ * Version: 3.1.2
  * Author: LicenseManager
  * Author URI: https://www.licensemanager.at/
  * Requires at least: 4.7
@@ -17,11 +17,15 @@ namespace LicenseManagerForWooCommerce;
 
 defined('ABSPATH') || exit;
 
+// Prevent fatals when two plugin folders are active (different paths bypass require_once).
+if (defined('LMFWC_BOOTSTRAP')) {
+    return;
+}
+
+define('LMFWC_BOOTSTRAP', true);
+
 require_once __DIR__ . '/vendor/freemius_integration.php';
 require_once __DIR__ . '/vendor/autoload.php';
-if (is_readable(__DIR__ . '/includes/RollbackHelper.php')) {
-    require_once __DIR__ . '/includes/RollbackHelper.php';
-}
 require_once __DIR__ . '/functions/lmfwc-core-functions.php';
 require_once __DIR__ . '/functions/lmfwc-license-functions.php';
 require_once __DIR__ . '/functions/lmfwc-meta-functions.php';
@@ -39,7 +43,7 @@ if (!defined('LMFWC_PLUGIN_URL')) {
 
 // Define LMFWC_VERSION.
 if (!defined('LMFWC_VERSION')) {
-    define('LMFWC_VERSION', '3.1.1');
+    define('LMFWC_VERSION', '3.1.2');
 }
 
 // Keep the React admin UI enabled by default while allowing administrators to
@@ -70,13 +74,17 @@ add_action( 'before_woocommerce_init', function () {
  *
  * @return Main
  */
-function lmfwc()
-{
-    return Main::instance();
+if (!\function_exists(__NAMESPACE__ . '\\lmfwc')) {
+    function lmfwc()
+    {
+        return Main::instance();
+    }
 }
 
 // Global for backwards compatibility.
-$GLOBALS['license-manager-for-woocommerce'] = lmfwc();
+if (!isset($GLOBALS['license-manager-for-woocommerce'])) {
+    $GLOBALS['license-manager-for-woocommerce'] = lmfwc();
+}
 
 // Add generic Pro conversion admin notice - show on all admin pages
 add_action('admin_notices', function() {

@@ -175,7 +175,6 @@ return array(
     'LicenseManagerForWooCommerce\\Models\\Resources\\License' => $baseDir . '/includes/Models/Resources/License.php',
     'LicenseManagerForWooCommerce\\Models\\Resources\\LicenseActivation' => $baseDir . '/includes/Models/Resources/LicenseActivation.php',
     'LicenseManagerForWooCommerce\\Models\\Resources\\LicenseMeta' => $baseDir . '/includes/Models/Resources/LicenseMeta.php',
-    'LicenseManagerForWooCommerce\\RollbackHelper' => $baseDir . '/includes/RollbackHelper.php',
     'LicenseManagerForWooCommerce\\Repositories\\PostMeta' => $baseDir . '/includes/Repositories/PostMeta.php',
     'LicenseManagerForWooCommerce\\Repositories\\Resources\\ApiKey' => $baseDir . '/includes/Repositories/Resources/ApiKey.php',
     'LicenseManagerForWooCommerce\\Repositories\\Resources\\Generator' => $baseDir . '/includes/Repositories/Resources/Generator.php',

@@ -307,7 +307,6 @@ class ComposerStaticInit21d87e4f11b525c281922b632b62beec
         'LicenseManagerForWooCommerce\\Models\\Resources\\License' => __DIR__ . '/../..' . '/includes/Models/Resources/License.php',
         'LicenseManagerForWooCommerce\\Models\\Resources\\LicenseActivation' => __DIR__ . '/../..' . '/includes/Models/Resources/LicenseActivation.php',
         'LicenseManagerForWooCommerce\\Models\\Resources\\LicenseMeta' => __DIR__ . '/../..' . '/includes/Models/Resources/LicenseMeta.php',
-        'LicenseManagerForWooCommerce\\RollbackHelper' => __DIR__ . '/../..' . '/includes/RollbackHelper.php',
         'LicenseManagerForWooCommerce\\Repositories\\PostMeta' => __DIR__ . '/../..' . '/includes/Repositories/PostMeta.php',
         'LicenseManagerForWooCommerce\\Repositories\\Resources\\ApiKey' => __DIR__ . '/../..' . '/includes/Repositories/Resources/ApiKey.php',
         'LicenseManagerForWooCommerce\\Repositories\\Resources\\Generator' => __DIR__ . '/../..' . '/includes/Repositories/Resources/Generator.php',

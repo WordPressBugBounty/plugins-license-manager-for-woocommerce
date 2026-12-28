@@ -7,7 +7,6 @@
 - Fixed - CSV and TXT import works when private storage is not writable.
 - Fixed - REST license list and validate stay compatible with 3.0.20 clients.
 - Tweak - Requires PHP 7.4.
-- Tweak - Plugins screen includes a Rollback snippet so a downgrade to 3.0.20 can still read licenses.
 
 ##### 3.0.18 - 2026-05-21
 - Tweak - Code improvement 

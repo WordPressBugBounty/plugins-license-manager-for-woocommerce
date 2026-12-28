@@ -395,17 +395,8 @@ class Licenses extends LMFWC_REST_Controller {
 
 			// Public v2 list keeps the 3.0.20 order (oldest first). React admin wants newest first.
 			$order = $adminList ? 'DESC' : 'ASC';
-			$results = $wpdb->get_results("SELECT * FROM {$table} WHERE {$where} ORDER BY id {$order}");
-			$total_records = count($results);
-			
-			$licenses = array();
-			if ($results) {
-				$modelClass = $repo->getModel();
-				foreach ($results as $row) {
-					$licenses[] = new $modelClass($row);
-				}
-			}
-			
+			$total_records = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$table} WHERE {$where}");
+
 			$counts = array(
 				'all'       => (int) $repo->count(),
 				'sold'      => (int) $repo->countBy(array('status' => 1)),
@@ -413,6 +404,38 @@ class Licenses extends LMFWC_REST_Controller {
 				'active'    => (int) $repo->countBy(array('status' => 3)),
 				'inactive'  => (int) $repo->countBy(array('status' => 4))
 			);
+
+			$limitSql = '';
+			$adminPerPage = (int) $request->get_param('per_page');
+			$adminPage    = max(1, (int) $request->get_param('page'));
+			$page         = max(1, (int) $request->get_param('page'));
+			$perPage      = 100;
+
+			if ($adminList) {
+				if ($adminPerPage > 0) {
+					$offset   = ($adminPage - 1) * $adminPerPage;
+					$limitSql = $wpdb->prepare(' LIMIT %d OFFSET %d', $adminPerPage, $offset);
+				} else {
+					// Legacy admin clients that send per_page=-1 still receive every row.
+					$adminPage    = 1;
+					$adminPerPage = $total_records;
+				}
+			} elseif ($hasPaging) {
+				$requestedPerPage = (int) $request->get_param('per_page');
+				$perPage = $requestedPerPage < 1 ? 100 : min(100, $requestedPerPage);
+				$offset  = ($page - 1) * $perPage;
+				$limitSql = $wpdb->prepare(' LIMIT %d OFFSET %d', $perPage, $offset);
+			}
+
+			$results = $wpdb->get_results("SELECT * FROM {$table} WHERE {$where} ORDER BY id {$order}{$limitSql}");
+
+			$licenses = array();
+			if ($results) {
+				$modelClass = $repo->getModel();
+				foreach ($results as $row) {
+					$licenses[] = new $modelClass($row);
+				}
+			}
 		} catch (Exception $e) {
 			return new WP_Error(
 				'lmfwc_rest_data_error',
@@ -423,7 +446,7 @@ class Licenses extends LMFWC_REST_Controller {
 
 		$hasFilter = $search_term || isset($query['status']) || $order_id_filter || $product_id_filter;
 
-		if (!$licenses) {
+		if ($total_records === 0) {
 			if (!$adminList && $hasFilter) {
 				// Filtered search with no match: empty list, not an error.
 				return $this->response(true, array(), 200, 'v2/licenses');
@@ -450,17 +473,22 @@ class Licenses extends LMFWC_REST_Controller {
 		}
 
 		$response = array();
-		$license_ids = array_map(function($l) { return $l->getId(); }, $licenses);
+		$license_ids = array();
+		foreach ($licenses as $license) {
+			$license_ids[] = $license->getId();
+		}
 
-		// Batch fetch all activations for these licenses to avoid N+1 queries
-		$all_activations = ActivationsResourceRepository::instance()->findAllBy(array(
-			'license_id' => $license_ids
-		));
-		
 		$activations_by_license = array();
-		if ($all_activations) {
-			foreach ($all_activations as $activation) {
-				$activations_by_license[$activation->getLicenseId()][] = $activation->toArray();
+		if ($license_ids) {
+			// Only load activations for the rows on this page.
+			$all_activations = ActivationsResourceRepository::instance()->findAllBy(array(
+				'license_id' => $license_ids
+			));
+
+			if ($all_activations) {
+				foreach ($all_activations as $activation) {
+					$activations_by_license[$activation->getLicenseId()][] = $activation->toArray();
+				}
 			}
 		}
 
@@ -472,22 +500,12 @@ class Licenses extends LMFWC_REST_Controller {
 			$licenseData['activationData'] = $activationData;
 			$response[] = $licenseData;
 		}
-		
+
 		if ($adminList) {
-			$adminPerPage = (int) $request->get_param('per_page');
-			$adminPage    = max(1, (int) $request->get_param('page'));
-			if ($adminPerPage > 0) {
-				$rows       = array_slice($response, ($adminPage - 1) * $adminPerPage, $adminPerPage);
-				$totalPages = (int) ceil($total_records / $adminPerPage);
-			} else {
-				$rows         = $response;
-				$adminPage    = 1;
-				$adminPerPage = $total_records;
-				$totalPages   = 1;
-			}
+			$totalPages = ($adminPerPage > 0) ? (int) ceil($total_records / $adminPerPage) : 1;
 
 			$result = array(
-				'licenses' => $rows,
+				'licenses' => $response,
 				'counts'   => $counts,
 				'pagination' => array(
 					'total_records' => $total_records,
@@ -510,14 +528,8 @@ class Licenses extends LMFWC_REST_Controller {
 			return $restResponse;
 		}
 
-		$page = max(1, (int) $request->get_param('page'));
-		$requestedPerPage = (int) $request->get_param('per_page');
-		$perPage = $requestedPerPage < 1 ? 100 : min(100, $requestedPerPage);
-		$offset = ($page - 1) * $perPage;
-		$paged = array_slice($response, $offset, $perPage);
-
-		do_action( 'lmfwc_web_hook_triger', 'lmfwc_list_license', $paged );
-		$restResponse = $this->response(true, $paged, 200, 'v2/licenses');
+		do_action( 'lmfwc_web_hook_triger', 'lmfwc_list_license', $response );
+		$restResponse = $this->response(true, $response, 200, 'v2/licenses');
 		$restResponse->header('X-WP-Total', (string) $total_records);
 		$restResponse->header('X-WP-TotalPages', (string) max(1, (int) ceil($total_records / $perPage)));
 

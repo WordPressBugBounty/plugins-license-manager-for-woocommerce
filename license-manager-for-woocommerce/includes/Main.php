@@ -390,9 +390,6 @@ final class Main extends Singleton
         $this->publicHooks();
 
         new Crypto();
-        if (class_exists(RollbackHelper::class)) {
-            new RollbackHelper();
-        }
         new Import();
         new Export();
         new AdminMenus();

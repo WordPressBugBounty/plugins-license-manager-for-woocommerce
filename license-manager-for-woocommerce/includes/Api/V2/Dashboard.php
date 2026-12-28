@@ -143,6 +143,24 @@ class Dashboard extends LMFWC_REST_Controller {
     }
 
     /**
+     * Licenses with no WooCommerce order. Legacy admin saves NULL; REST/React saves 0.
+     *
+     * @return string
+     */
+    private function licenseHasNoOrderSql() {
+        return '(l.order_id IS NULL OR l.order_id = 0)';
+    }
+
+    /**
+     * Include unassigned licenses and licenses whose order is completed/processing.
+     *
+     * @return string
+     */
+    private function licenseOrderFilterSql() {
+        return ' AND (' . $this->licenseHasNoOrderSql() . " OR (p.post_type = 'shop_order' AND p.post_status IN ('wc-completed', 'wc-processing'))) ";
+    }
+
+    /**
      * Map product_id counts into named pie slices, including licenses with no product.
      *
      * @param array|null $results
@@ -193,7 +211,7 @@ class Dashboard extends LMFWC_REST_Controller {
                        FROM {$licenses_table} l
                        LEFT JOIN {$wpdb->posts} p ON l.order_id = p.ID
                        WHERE 1=1 {$dist_date_where} 
-                       AND (l.order_id = 0 OR (p.post_type = 'shop_order' AND p.post_status IN ('wc-completed', 'wc-processing')))
+                       {$this->licenseOrderFilterSql()}
                        GROUP BY l.product_id 
                        ORDER BY count DESC 
                        LIMIT 5";
@@ -205,7 +223,7 @@ class Dashboard extends LMFWC_REST_Controller {
                               FROM {$licenses_table} l
                               LEFT JOIN {$wpdb->posts} p ON l.order_id = p.ID
                               WHERE l.status = 3 {$dist_date_where}
-                              AND (l.order_id = 0 OR (p.post_type = 'shop_order' AND p.post_status IN ('wc-completed', 'wc-processing')))
+                              {$this->licenseOrderFilterSql()}
                               GROUP BY l.product_id 
                               ORDER BY count DESC";
         $active_results = $wpdb->get_results($active_dist_query, ARRAY_A);
@@ -253,7 +271,7 @@ class Dashboard extends LMFWC_REST_Controller {
                             FROM {$licenses_table} l
                             LEFT JOIN {$wpdb->posts} p ON l.order_id = p.ID
                             WHERE l.created_at >= %s {$lic_trend_date_where}
-                            AND (l.order_id = 0 OR (p.post_type = 'shop_order' AND p.post_status IN ('wc-completed', 'wc-processing')))
+                            {$this->licenseOrderFilterSql()}
                             GROUP BY period";
         $lic_trends = $wpdb->get_results($wpdb->prepare($lic_trend_query, $date_format, $start_trend), ARRAY_A);
         
@@ -263,7 +281,7 @@ class Dashboard extends LMFWC_REST_Controller {
                             JOIN {$licenses_table} l ON a.license_id = l.id
                             LEFT JOIN {$wpdb->posts} p ON l.order_id = p.ID
                             WHERE a.created_at >= %s {$act_trend_date_where} 
-                            AND (l.order_id = 0 OR (p.post_type = 'shop_order' AND p.post_status IN ('wc-completed', 'wc-processing')))
+                            {$this->licenseOrderFilterSql()}
                             GROUP BY period";
         $act_trends = $wpdb->get_results($wpdb->prepare($act_trend_query, $date_format, $start_trend), ARRAY_A);
         
@@ -341,7 +359,7 @@ class Dashboard extends LMFWC_REST_Controller {
                                                   FROM {$licenses_table} l
                                                   LEFT JOIN {$wpdb->posts} p ON l.order_id = p.ID 
                                                   WHERE l.user_id > 0 
-                                                  AND (l.order_id = 0 OR (p.post_type = 'shop_order' AND p.post_status IN ('wc-completed', 'wc-processing')))"));
+                                                  {$this->licenseOrderFilterSql()}"));
 
         // Global Installations (Pro table; not created by the free plugin)
         $stats['installations'] = $this->tableExists($installations_table)
@@ -398,7 +416,7 @@ class Dashboard extends LMFWC_REST_Controller {
                            FROM {$licenses_table} l
                            LEFT JOIN {$wpdb->posts} p ON l.order_id = p.ID
                            WHERE l.user_id > 0 {$date_where}
-                           AND (l.order_id = 0 OR (p.post_type = 'shop_order' AND p.post_status IN ('wc-completed', 'wc-processing')))";
+                           {$this->licenseOrderFilterSql()}";
         $stats['customers'] = intval($wpdb->get_var($customers_query));
 
         // Fetch Previous Period for Growth Calculations
@@ -429,7 +447,7 @@ class Dashboard extends LMFWC_REST_Controller {
                                                    FROM {$licenses_table} l
                                                    LEFT JOIN {$wpdb->posts} p ON l.order_id = p.ID 
                                                    WHERE l.user_id > 0 {$prev_date_where}
-                                                   AND (l.order_id = 0 OR (p.post_type = 'shop_order' AND p.post_status IN ('wc-completed', 'wc-processing')))"));
+                                                   {$this->licenseOrderFilterSql()}"));
             
             $calcGrowth = function($curr, $old) {
                 if ($old == 0) return $curr > 0 ? '+100%' : '0%';
@@ -607,7 +625,7 @@ class Dashboard extends LMFWC_REST_Controller {
         $table = $wpdb->prefix . 'lmfwc_licenses';
 
         $lic_join = " LEFT JOIN {$wpdb->posts} p ON l.order_id = p.ID ";
-        $lic_where = " AND (l.order_id = 0 OR (p.post_type = 'shop_order' AND p.post_status IN ('wc-completed', 'wc-processing'))) ";
+        $lic_where = $this->licenseOrderFilterSql();
 
         $lic_date_where = str_replace('created_at', 'l.created_at', $date_where);
         
@@ -678,7 +696,7 @@ class Dashboard extends LMFWC_REST_Controller {
         $table = $wpdb->prefix . 'lmfwc_activations';
 
         $lic_join = " JOIN {$wpdb->prefix}lmfwc_licenses l ON a.license_id = l.id LEFT JOIN {$wpdb->posts} p ON l.order_id = p.ID ";
-        $lic_where = " AND (l.order_id = 0 OR (p.post_type = 'shop_order' AND p.post_status IN ('wc-completed', 'wc-processing'))) ";
+        $lic_where = $this->licenseOrderFilterSql();
 
         $act_date_where = str_replace('created_at', 'a.created_at', $date_where);
 
@@ -767,7 +785,7 @@ class Dashboard extends LMFWC_REST_Controller {
         // SQL aggregation on domains is hard due to URL structure.
         // Compromise: Fetch last 1000 to estimate top domains.
         $lic_join = " JOIN {$wpdb->prefix}lmfwc_licenses l ON i.license_id = l.id LEFT JOIN {$wpdb->posts} p ON l.order_id = p.ID ";
-        $lic_where = " AND (l.order_id = 0 OR (p.post_type = 'shop_order' AND p.post_status IN ('wc-completed', 'wc-processing'))) ";
+        $lic_where = $this->licenseOrderFilterSql();
         
         $query = "SELECT i.host, i.product_name, i.license_id, i.last_ping FROM {$table} i {$lic_join} WHERE 1=1 {$date_where_adjusted} {$lic_where} ORDER BY i.id DESC LIMIT 500";
         $installations = $wpdb->get_results($query, ARRAY_A);
